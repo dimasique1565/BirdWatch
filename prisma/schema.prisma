@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SpeciesKind {
+  BIRD
+  ANIMAL
+}
+
+model Species {
+  id          String        @id @default(cuid())
+  name        String
+  kind        SpeciesKind
+  description String
+  photoUrl    String?
+  wikiUrl     String?
+  createdAt   DateTime      @default(now())
+  observations Observation[]
+  comments     Comment[]
+}
+
+model Observation {
+  id          String   @id @default(cuid())
+  nickname    String
+  description String
+  photoUrl    String?
+  audioUrl    String?
+  videoUrl    String?
+  latitude    Float
+  longitude   Float
+  speciesId   String?
+  species     Species? @relation(fields: [speciesId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  comments    Comment[]
+}
+
+model Comment {
+  id            String   @id @default(cuid())
+  nickname      String
+  text          String
+  createdAt     DateTime @default(now())
+  speciesId     String?
+  species       Species?     @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  observationId String?
+  observation   Observation? @relation(fields: [observationId], references: [id], onDelete: Cascade)
+}
